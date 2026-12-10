@@ -35,15 +35,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801"
 
 [[package]]
-name = "crabllet"
-version = "0.1.0"
-dependencies = [
- "bip39",
- "hex",
- "rand",
-]
-
-[[package]]
 name = "getrandom"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -75,6 +66,15 @@ name = "libc"
 version = "0.2.180"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bcc35a38544a891a5f7c865aca548a982ccb3b8650a5b06d0fd33a10283c56fc"
+
+[[package]]
+name = "m84-wallet"
+version = "0.1.0"
+dependencies = [
+ "bip39",
+ "hex",
+ "rand",
+]
 
 [[package]]
 name = "ppv-lite86"

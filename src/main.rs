@@ -1,6 +1,6 @@
 mod crypto;
 
-use crypto::{generate_mnemonic, WordCount};
+use crypto::{WordCount, generate_mnemonic};
 use std::env;
 
 fn main() {
