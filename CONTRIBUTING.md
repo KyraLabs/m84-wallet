@@ -93,7 +93,7 @@ cargo test
 
 ## Rust Guidelines
 
-- Rust 2024 edition, formatted with `rustfmt` defaults.
+- Rust 2024 edition, minimum Rust 1.89 (`rust-version` in `Cargo.toml`), formatted with `rustfmt` defaults.
 - Naming follows the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html): `snake_case` for functions and variables, `PascalCase` for types, `SCREAMING_SNAKE_CASE` for constants.
 - Fallible operations return `Result`. Errors are propagated with `?`.
 - `.unwrap()`, `.expect()` and `panic!` are only allowed in tests.

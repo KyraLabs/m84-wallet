@@ -49,7 +49,7 @@ Completing v0 on regtest demonstrates the flow. Enabling real funds is a separat
 
 ### Requirements
 
-- Rust 1.85 or later (Rust 2024 edition), installed via [rustup](https://rustup.rs/)
+- Rust 1.89 or later (Rust 2024 edition), installed via [rustup](https://rustup.rs/)
 - Bitcoin Core (`bitcoind`) for regtest, required once chain sync lands
 
 ### Build and run

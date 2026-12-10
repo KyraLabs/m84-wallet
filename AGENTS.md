@@ -57,7 +57,7 @@ Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo 
 
 ## Coding Style
 
-- Rust 2024 edition, `rustfmt` defaults.
+- Rust 2024 edition, minimum Rust 1.89 (`rust-version` in `Cargo.toml`), `rustfmt` defaults.
 - `snake_case` for functions and variables, `PascalCase` for types, `SCREAMING_SNAKE_CASE` for constants.
 - Document every public item with `///` doc comments.
 - Library code uses `thiserror` for error types. `anyhow` only in the binary entry point.
