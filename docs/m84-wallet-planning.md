@@ -1,10 +1,10 @@
-# Crabllet — Development Planning
+# m84-wallet — Development Planning
 
 A Rusty little crab guarding your sats — Bitcoin TUI wallet
 
 ## Overview
 
-This document outlines the development phases for Crabllet, a Bitcoin wallet with a Terminal User Interface built in Rust. The initial goal is to create a read-only wallet capable of generating addresses and checking balances on testnet.
+This document outlines the development phases for m84-wallet, a Bitcoin wallet with a Terminal User Interface built in Rust. The initial goal is to create a read-only wallet capable of generating addresses and checking balances on testnet.
 
 ---
 
@@ -160,7 +160,7 @@ This document outlines the development phases for Crabllet, a Bitcoin wallet wit
 - Address cache (to speed up startup)
 - Transaction labels (user annotations)
 
-**Outcome:** Close and reopen Crabllet without losing wallet state.
+**Outcome:** Close and reopen m84-wallet without losing wallet state.
 
 ---
 

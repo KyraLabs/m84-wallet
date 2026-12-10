@@ -1,11 +1,11 @@
-# Crabllet — Repository Guidelines
+# m84-wallet — Repository Guidelines
 
 A Rusty little crab guarding your sats — Bitcoin TUI wallet
 
 ## Project Structure
 
 ```
-crabllet/
+m84-wallet/
 ├── src/
 │   ├── main.rs          # Entry point, TUI initialization
 │   ├── lib.rs           # Public API, re-exports
@@ -36,7 +36,7 @@ Modules start as single `mod.rs` files. Split into submodules when a file exceed
 ## Build & Development Commands
 
 - `cargo build` — Compile debug build.
-- `cargo run` — Run Crabllet TUI.
+- `cargo run` — Run m84-wallet TUI.
 - `cargo test` — Run all tests.
 - `cargo fmt` — Format code with rustfmt.
 - `cargo clippy --all-targets` — Lints must pass before commits.
