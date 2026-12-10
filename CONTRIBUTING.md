@@ -91,9 +91,16 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
+## Test-Driven Development
+
+- Development is test-driven: every behavior starts with a failing test that describes it, then the minimal implementation that makes it pass, then refactoring with the tests green.
+- A bug fix starts with a test that reproduces the bug.
+- Cryptographic code starts with the published BIP reference vectors. The end-to-end regtest test in `tests/` is the v0 acceptance test.
+- The failing test is committed together with the implementation that makes it pass, so every commit passes `cargo test`.
+
 ## Rust Guidelines
 
-- Rust 2024 edition, formatted with `rustfmt` defaults.
+- Rust 2024 edition, minimum Rust 1.89 (`rust-version` in `Cargo.toml`), formatted with `rustfmt` defaults.
 - Naming follows the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html): `snake_case` for functions and variables, `PascalCase` for types, `SCREAMING_SNAKE_CASE` for constants.
 - Fallible operations return `Result`. Errors are propagated with `?`.
 - `.unwrap()`, `.expect()` and `panic!` are only allowed in tests.

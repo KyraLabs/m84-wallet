@@ -49,7 +49,7 @@ Completing v0 on regtest demonstrates the flow. Enabling real funds is a separat
 
 ### Requirements
 
-- Rust 1.85 or later (Rust 2024 edition), installed via [rustup](https://rustup.rs/)
+- Rust 1.89 or later (Rust 2024 edition), installed via [rustup](https://rustup.rs/)
 - Bitcoin Core (`bitcoind`) for regtest, required once chain sync lands
 
 ### Build and run
@@ -92,7 +92,7 @@ Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `thise
 
 ## Contributing
 
-Contributions follow the Bitcoin Core workflow: focused pull requests, atomic commits and `area: summary` commit messages, e.g. `crypto: add BIP-39 seed derivation`. Every commit must pass:
+Contributions follow the Bitcoin Core workflow: focused pull requests, atomic commits and `area: summary` commit messages, e.g. `crypto: add BIP-39 seed derivation`. Development is test-driven: each behavior starts with a failing test. Every commit must pass:
 
 ```bash
 cargo fmt --check
