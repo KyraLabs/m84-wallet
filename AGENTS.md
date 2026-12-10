@@ -1,8 +1,6 @@
 # m84-wallet — Repository Guidelines
 
-Educational Bitcoin wallet for the terminal, written in Rust and built around BIP-84 native SegWit (`m/84'`).
-
-Educational Bitcoin wallet with a terminal interface. Development is organized in phases described in [docs/m84-wallet-planning.md](docs/m84-wallet-planning.md). The current phase is tracked in the README.
+Single-signature Bitcoin software wallet for the terminal, written in Rust and built around BIP-84 native SegWit (`m/84'`). The goal is a wallet usable with real funds; v0 targets regtest only. The v0 scope, its progress and the mainnet gate are tracked in the README.
 
 ## Project Structure
 
@@ -15,8 +13,6 @@ m84-wallet/
 │   └── crypto/
 │       ├── mod.rs           # Module exports
 │       └── mnemonic.rs      # BIP-39 mnemonic generation
-├── docs/
-│   └── m84-wallet-planning.md
 ├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── Cargo.toml
@@ -24,34 +20,34 @@ m84-wallet/
 └── README.md
 ```
 
-Target layout, created as each phase starts:
+Target layout, created as v0 work needs each module:
 
 ```
 src/
 ├── main.rs          # Entry point, TUI initialization
 ├── lib.rs           # Public API, re-exports
-├── crypto/          # Entropy, BIP-39, BIP-32
-├── wallet/          # Addresses, UTXOs, balances
-├── network/         # Electrum client, blockchain queries
-└── tui/             # Screens, widgets, event handling
-tests/               # Integration tests
+├── crypto/          # Entropy, BIP-39, encrypted key storage
+├── wallet/          # BDK wallet: descriptors, addresses, persistence, transactions
+├── network/         # Bitcoin Core RPC sync and broadcast
+└── tui/             # Screens, widgets, confirmation flows
+tests/               # Integration tests, including regtest flows
 ```
 
-Do not create empty modules ahead of their phase. Split a module into submodules when a file exceeds ~300 lines or handles multiple distinct responsibilities.
+Do not create empty modules ahead of the work that needs them. Split a module into submodules when a file exceeds ~300 lines or handles multiple distinct responsibilities.
 
 ## Module Responsibilities
 
-- `crypto/` — Entropy generation, BIP-39 mnemonics, BIP-32 HD key derivation. No network or UI code.
-- `wallet/` — Address generation, UTXO tracking, balance calculation. No UI code.
-- `network/` — Electrum protocol, server connection, blockchain data fetching. No UI code.
-- `tui/` — Screens, widgets, event handling, rendering. No business logic.
+- `crypto/` — Entropy, BIP-39 mnemonics and seeds, encryption of key material at rest. The only module that handles secrets in plaintext. No network or UI code.
+- `wallet/` — Wraps `bdk_wallet`: descriptors, address issuance, persistence, balance, transaction building and signing. Receives keys from `crypto`, never stores them unencrypted. No UI code.
+- `network/` — Chain sync and broadcast against Bitcoin Core via `bdk_bitcoind_rpc`. No access to seeds or private keys. No UI code.
+- `tui/` — Screens, widgets, event handling, rendering, confirmation prompts. No business logic.
 
 Dependencies point downwards: `tui` uses `wallet` and `network`, `wallet` uses `crypto`. `crypto` depends on no other module, and no module depends on `tui`.
 
 ## Build and Development Commands
 
 - `cargo build` — Compile debug build.
-- `cargo run` — Generate a 12-word mnemonic. `cargo run -- 24` generates a 24-word one.
+- `cargo run` — Run `m84`. Currently a placeholder that prints a 12-word mnemonic (`cargo run -- 24` for 24 words).
 - `cargo test` — Run all tests.
 - `cargo fmt` — Format code.
 - `cargo fmt --check` — Verify formatting without changing files.
@@ -72,18 +68,23 @@ Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo 
 
 ## Bitcoin Conventions
 
-- Development and testing on **testnet4 or signet only**. Never mainnet.
+- Development and testing on **regtest only**, against a local Bitcoin Core node. Mainnet stays disabled until every item of the mainnet gate in the README is met.
+- Use BDK and other maintained libraries. Do not implement cryptographic primitives, key derivation, coin selection or transaction formats by hand.
 - The network is an explicit parameter (`bitcoin::Network`), never hardcoded.
 - Amounts are handled in satoshis. Use `bitcoin::Amount` once the `bitcoin` crate is in use, raw `u64` before that. Convert to BTC only for display.
 - Parse addresses as unchecked and validate them against the active network before use.
 - Follow the relevant BIP exactly (BIP-39, BIP-32, BIP-84) and link it in the doc comment of the implementing item.
+- Persist the address index before showing an address. An address that failed to persist is never handed out.
+- Writes to wallet files are atomic: a failed write or a wrong password never destroys the last valid state.
+- Every spend shows destination, amount, change and fee and requires explicit confirmation before signing. Cancelling neither signs nor broadcasts.
 
 ## Security
 
-- This is a learning project, but keys are treated as if they held real funds.
+- Keys are treated as if they held real funds, even on regtest.
+- The key file password is distinct from the optional BIP-39 passphrase.
 - Secret material (entropy, seeds, mnemonics, private keys) is wrapped with `secrecy` and zeroized after use.
 - Secret types never derive `Debug`, and their `Display` output never contains the secret.
-- Secrets never appear in logs, error messages or panic messages, in any build. Showing a recovery phrase to the user is only allowed on screens dedicated to it.
+- Secrets never appear on stdout, in logs, error messages or panic messages, in any build. The recovery phrase is shown only through the explicit backup action in the TUI.
 - Never commit wallet files or mnemonics. The only mnemonics allowed in the repository are published BIP test vectors.
 - Local wallet data is excluded via `.gitignore`.
 
@@ -93,7 +94,7 @@ Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo 
 - Use descriptive test names: `generates_valid_bip39_mnemonic`, `derives_correct_address_at_path`.
 - Use reference vectors from the BIPs over invented test data.
 - Tests are deterministic: test functions that take entropy or keys as input instead of asserting on random output.
-- Tests that need network access are marked `#[ignore]` so `cargo test` works offline. They target testnet4 or signet Electrum servers, or mocks.
+- Tests that need a running Bitcoin Core node are marked `#[ignore]` so `cargo test` works offline. They target a local regtest node, never public servers.
 
 ## Dependencies
 
@@ -107,20 +108,18 @@ Current dependencies:
 | Secure randomness | `rand` |
 | Hex encoding | `hex` |
 
-Planned, to be added in the phase that needs them:
+Planned for v0, to be added when the work needs them:
 
 | Purpose | Crate |
 |---------|-------|
-| Bitcoin primitives, secp256k1 (re-exported) | `bitcoin` |
-| Electrum client | `electrum-client` |
+| Wallet logic | `bdk_wallet` |
+| Chain source | `bdk_bitcoind_rpc` |
 | TUI framework | `ratatui` |
 | Terminal backend | `crossterm` |
-| Async runtime | `tokio` |
-| Serialization | `serde`, `serde_json` |
 | Error handling | `thiserror`, `anyhow` |
 | Secret handling | `secrecy`, `zeroize` |
 
-Use `bitcoin::secp256k1` instead of depending on `secp256k1` directly, to avoid version mismatches.
+Use the `bitcoin` types re-exported by `bdk_wallet` instead of depending on `bitcoin` or `secp256k1` directly, to avoid version mismatches. The key-encryption scheme and the persistence backend are not yet chosen.
 
 ## Commit Guidelines
 
@@ -137,6 +136,6 @@ Follows the Bitcoin Core style. Full rules in [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Documentation
 
-- When a phase or roadmap item is completed, update the status table and feature list in `README.md`.
+- When a v0 step or checklist item is completed, update its status in `README.md`.
 - When the project structure changes, update the layout in this file and in `README.md`.
 - Keep `AGENTS.md`, `CONTRIBUTING.md` and `README.md` consistent with each other.

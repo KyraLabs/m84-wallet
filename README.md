@@ -2,50 +2,55 @@
 
 [![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/KyraLabs/m84-wallet?utm_source=oss&utm_medium=github&utm_campaign=KyraLabs%2Fm84-wallet&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)](https://coderabbit.ai)
 
-Educational Bitcoin wallet for the terminal, written in Rust and built around BIP-84 native SegWit (`m/84'`).
+Single-signature Bitcoin software wallet for the terminal, written in Rust and built around BIP-84 native SegWit (`m/84'`). The command is `m84`.
 
-> **Warning:** This is a learning project under active development. It has not been audited and must not be used with real funds. All development and testing happens on testnet4 or signet.
+> **Warning:** This project is under active development and has not been audited. It must not be used with real funds. All development and testing happens on regtest with disposable mnemonics.
 
 ## About
 
-m84-wallet implements a light Bitcoin wallet step by step, with the goal of understanding each layer from the ground up:
+m84-wallet creates and backs up keys, receives, and spends without an external signing device. It is keyboard-driven and shows what a transaction does before signing: destination, amount, change returning to the wallet, and fee.
 
-- Entropy generation and BIP-39 mnemonics
-- BIP-32 hierarchical deterministic key derivation
-- BIP-84 native SegWit address generation
-- Balance and transaction queries through the Electrum protocol
-- A terminal user interface built with `ratatui`
+Wallet logic is built on [BDK](https://github.com/bitcoindevkit/bdk) and other maintained libraries rather than custom primitives. The terminal interface uses [Ratatui](https://ratatui.rs/).
 
-The first milestone is a read-only wallet that generates addresses and checks balances on testnet. Transaction building and signing come after that.
+## v0 Scope
 
-## Status
+A single-signature P2WPKH (BIP-84) wallet connected to a local Bitcoin Core node on regtest. Signing happens inside m84-wallet.
 
-Phase 1 is in progress. Progress within the current phase:
+v0 is complete when the following flow works end to end:
+
+| Step | Description | Status |
+|------|-------------|--------|
+| 1 | **Create and back up.** Create a wallet. The mnemonic is revealed only through an explicit backup action, never on stdout or in logs. Keys are stored encrypted. The file password is distinct from the optional BIP-39 passphrase. | Pending |
+| 2 | **Receive.** Show a regtest address, receive a test payment, and display balance and confirmation status. Receive and change branches stay separate. | Pending |
+| 3 | **Reopen and restore.** Close and reopen the wallet. Restore the backup into a clean directory and recover the same configuration, addresses and test payment. A wrong password or a failed write never loses the last valid state, and an address that could not be persisted is never handed out. | Pending |
+| 4 | **Spend.** Build a transaction, show destination, amount, change and fee, and require confirmation before signing and broadcasting. Cancelling neither signs nor broadcasts. The test transaction confirms on the local node. | Pending |
+
+Before step 1, BIP-39 seed generation, BIP-32/BIP-84 derivation and regtest address encoding are verified against published reference vectors:
 
 - [x] Secure entropy generation (128 or 256 bits)
 - [x] BIP-39 mnemonic generation (12 or 24 words)
-- [ ] BIP-39 passphrase support
-- [ ] Seed derivation from mnemonic (PBKDF2)
-- [ ] Tests against the BIP-39 reference vectors
+- [ ] Seed derivation checked against the BIP-39 reference vectors
+- [ ] BIP-32/BIP-84 derivation checked against reference vectors
+- [ ] Regtest address encoding checked
 
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 0 | Project foundation and setup | Done |
-| 1 | Entropy and BIP-39 mnemonic generation | In progress |
-| 2 | BIP-32 HD key derivation | Pending |
-| 3 | Address generation (P2WPKH, P2PKH) | Pending |
-| 4 | Electrum network connection | Pending |
-| 5 | Balance and transaction history | Pending |
-| 6 | Terminal user interface | Pending |
-| 7 | Encrypted wallet persistence | Pending |
+**Out of scope for v0:** mainnet, multisig, hardware wallets, watch-only mode as a product, public Electrum servers, Tor and additional address formats.
 
-Each phase is described in [docs/m84-wallet-planning.md](docs/m84-wallet-planning.md).
+### Before enabling mainnet
+
+Completing v0 on regtest demonstrates the flow. Enabling real funds is a separate decision with no committed date, gated on:
+
+- [ ] Keys encrypted at rest with reviewed components, never leaked to stdout or logs.
+- [ ] Backups restore and recover test funds, not only open the file.
+- [ ] Write failures and restarts neither corrupt the wallet nor reissue an already issued address.
+- [ ] Pre-signing review, network validation and cancellation covered by tests.
+- [ ] Independent security review of dependencies and design.
 
 ## Getting Started
 
 ### Requirements
 
 - Rust 1.85 or later (Rust 2024 edition), installed via [rustup](https://rustup.rs/)
+- Bitcoin Core (`bitcoind`) for regtest, required once chain sync lands
 
 ### Build and run
 
@@ -53,21 +58,10 @@ Each phase is described in [docs/m84-wallet-planning.md](docs/m84-wallet-plannin
 git clone https://github.com/KyraLabs/m84-wallet.git
 cd m84-wallet
 cargo build
-```
-
-Generate a 12-word mnemonic:
-
-```bash
 cargo run
 ```
 
-Generate a 24-word mnemonic:
-
-```bash
-cargo run -- 24
-```
-
-The mnemonic is printed to standard output in plain text. It is meant for testing only and must not be used to hold real funds.
+The current binary is a placeholder that prints a newly generated mnemonic to standard output (`cargo run -- 24` for 24 words). It will be replaced by the v0 create-and-backup flow, which never prints the mnemonic.
 
 ## Project Structure
 
@@ -78,15 +72,13 @@ m84-wallet/
 │   └── crypto/
 │       ├── mod.rs           # Module exports
 │       └── mnemonic.rs      # BIP-39 mnemonic generation
-├── docs/
-│   └── m84-wallet-planning.md
 ├── AGENTS.md                # Guidelines for coding agents
 ├── CONTRIBUTING.md          # Contribution guidelines
 ├── Cargo.toml
 └── README.md
 ```
 
-New modules (`wallet`, `network`, `tui`) are added as their phase starts. The target layout is described in [AGENTS.md](AGENTS.md).
+New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The target layout is described in [AGENTS.md](AGENTS.md).
 
 ## Dependencies
 
@@ -95,6 +87,8 @@ New modules (`wallet`, `network`, `tui`) are added as their phase starts. The ta
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
 | [`rand`](https://crates.io/crates/rand) | Cryptographically secure random number generation |
 | [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding |
+
+Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `thiserror`, `anyhow`, `secrecy`, `zeroize`. The key-encryption scheme and the persistence backend are not yet chosen.
 
 ## Contributing
 
@@ -108,14 +102,14 @@ cargo test
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guidelines, including the list of area prefixes and the review process.
 
-## Learning Resources
+## References
 
 - [BIP-39: Mnemonic code for generating deterministic keys](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
 - [BIP-32: Hierarchical deterministic wallets](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki)
 - [BIP-84: Derivation scheme for P2WPKH based accounts](https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki)
 - [BIP-173: Base32 address format for native v0-16 witness outputs](https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki)
-- [Electrum protocol documentation](https://electrum-protocol.readthedocs.io/)
-- [Mastering Bitcoin](https://github.com/bitcoinbook/bitcoinbook)
+- [Bitcoin Dev Kit](https://github.com/bitcoindevkit/bdk)
+- [Ratatui](https://ratatui.rs/)
 
 ## License
 

@@ -49,9 +49,9 @@ Area prefixes:
 
 | Prefix | Scope |
 |--------|-------|
-| `crypto` | Entropy, BIP-39, BIP-32 (`src/crypto/`) |
-| `wallet` | Addresses, UTXOs, balances (`src/wallet/`) |
-| `net` | Electrum client, blockchain queries (`src/network/`) |
+| `crypto` | Entropy, BIP-39, key encryption (`src/crypto/`) |
+| `wallet` | BDK wallet, addresses, transactions (`src/wallet/`) |
+| `net` | Bitcoin Core RPC sync and broadcast (`src/network/`) |
 | `tui` | Screens, widgets, event handling (`src/tui/`) |
 | `cli` | Command line entry point and arguments |
 | `test` | Tests only |

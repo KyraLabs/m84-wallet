@@ -3,6 +3,10 @@ name = "m84-wallet"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name = "m84"
+path = "src/main.rs"
+
 [dependencies]
 bip39 = "2.2.2"
 hex = "0.4.3"
