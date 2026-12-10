@@ -1,6 +1,6 @@
 # m84-wallet — Development Planning
 
-A Rusty little crab guarding your sats — Bitcoin TUI wallet
+Educational Bitcoin wallet for the terminal, written in Rust and built around BIP-84 native SegWit (`m/84'`).
 
 ## Overview
 
