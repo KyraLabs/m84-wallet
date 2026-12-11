@@ -29,7 +29,7 @@ Before step 1, BIP-39 seed generation, BIP-32/BIP-84 derivation and regtest addr
 
 - [x] Secure entropy generation (128 or 256 bits)
 - [x] BIP-39 mnemonic generation (12 or 24 words)
-- [ ] Seed derivation checked against the BIP-39 reference vectors
+- [x] Seed derivation checked against the BIP-39 reference vectors
 - [ ] BIP-32/BIP-84 derivation checked against reference vectors
 - [ ] Regtest address encoding checked
 
@@ -69,9 +69,10 @@ The current binary is a placeholder that prints a newly generated mnemonic to st
 m84-wallet/
 ├── src/
 │   ├── main.rs              # Entry point, CLI arguments
+│   ├── lib.rs               # Library crate root
 │   └── crypto/
 │       ├── mod.rs           # Module exports
-│       └── mnemonic.rs      # BIP-39 mnemonic generation
+│       └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 ├── AGENTS.md                # Guidelines for coding agents
 ├── CONTRIBUTING.md          # Contribution guidelines
 ├── Cargo.toml
@@ -85,10 +86,12 @@ New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The 
 | Crate | Purpose |
 |-------|---------|
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
-| [`rand`](https://crates.io/crates/rand) | Cryptographically secure random number generation |
-| [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding |
+| [`getrandom`](https://crates.io/crates/getrandom) | Entropy from the operating system |
+| [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding in tests (dev-dependency) |
+| [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
+| [`zeroize`](https://crates.io/crates/zeroize) | Zeroizing secrets in memory |
 
-Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `thiserror`, `anyhow`, `secrecy`, `zeroize`. The key-encryption scheme and the persistence backend are not yet chosen.
+Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `anyhow`, `secrecy`. The key-encryption scheme and the persistence backend are not yet chosen.
 
 ## Contributing
 
