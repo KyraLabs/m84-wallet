@@ -13,6 +13,7 @@ m84-wallet/
 │   ├── lib.rs               # Library crate root
 │   └── crypto/
 │       ├── mod.rs           # Module exports
+│       ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
 │       └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 ├── AGENTS.md
 ├── CONTRIBUTING.md
@@ -27,8 +28,8 @@ Target layout, created as v0 work needs each module:
 src/
 ├── main.rs          # Entry point, TUI initialization
 ├── lib.rs           # Public API, re-exports
-├── crypto/          # Entropy, BIP-39, encrypted key storage
-├── wallet/          # BDK wallet: descriptors, addresses, persistence, transactions
+├── crypto/          # Entropy, BIP-39, BIP-32/BIP-84 descriptors, encrypted key storage
+├── wallet/          # BDK wallet: addresses, persistence, transactions
 ├── network/         # Bitcoin Core RPC sync and broadcast
 └── tui/             # Screens, widgets, confirmation flows
 tests/               # Integration tests, including regtest flows
@@ -38,8 +39,8 @@ Do not create empty modules ahead of the work that needs them. Split a module in
 
 ## Module Responsibilities
 
-- `crypto/` — Entropy, BIP-39 mnemonics and seeds, encryption of key material at rest. The only module that handles secrets in plaintext. No network or UI code.
-- `wallet/` — Wraps `bdk_wallet`: descriptors, address issuance, persistence, balance, transaction building and signing. Receives keys from `crypto`, never stores them unencrypted. No UI code.
+- `crypto/` — Entropy, BIP-39 mnemonics and seeds, BIP-32/BIP-84 public descriptor derivation, encryption of key material at rest. The only module that handles secrets in plaintext. No network or UI code.
+- `wallet/` — Wraps `bdk_wallet`: address issuance, persistence, balance, transaction building and signing. Receives public descriptors and signing keys from `crypto`, never stores secrets unencrypted. No UI code.
 - `network/` — Chain sync and broadcast against Bitcoin Core via `bdk_bitcoind_rpc`. No access to seeds or private keys. No UI code.
 - `tui/` — Screens, widgets, event handling, rendering, confirmation prompts. No business logic.
 

@@ -30,7 +30,7 @@ Before step 1, BIP-39 seed generation, BIP-32/BIP-84 derivation and regtest addr
 - [x] Secure entropy generation (128 or 256 bits)
 - [x] BIP-39 mnemonic generation (12 or 24 words)
 - [x] Seed derivation checked against the BIP-39 reference vectors
-- [ ] BIP-32/BIP-84 derivation checked against reference vectors
+- [x] BIP-32/BIP-84 derivation checked against reference vectors
 - [ ] Regtest address encoding checked
 
 **Out of scope for v0:** mainnet, multisig, hardware wallets, watch-only mode as a product, public Electrum servers, Tor and additional address formats.
@@ -72,6 +72,7 @@ m84-wallet/
 │   ├── lib.rs               # Library crate root
 │   └── crypto/
 │       ├── mod.rs           # Module exports
+│       ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
 │       └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 ├── AGENTS.md                # Guidelines for coding agents
 ├── CONTRIBUTING.md          # Contribution guidelines
