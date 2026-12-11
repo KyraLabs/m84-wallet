@@ -14,6 +14,12 @@ m84-wallet/
 │   ├── crypto/
 │   │   ├── mod.rs           # Module exports
 │   │   ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
+│   │   ├── encrypted_file/
+│   │   │   ├── mod.rs       # Module exports
+│   │   │   ├── cipher.rs    # Argon2id key and XChaCha20-Poly1305
+│   │   │   ├── error.rs     # File errors
+│   │   │   ├── header.rs    # File header and Argon2id parameters
+│   │   │   └── password.rs  # File password
 │   │   └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 │   └── network/
 │       ├── mod.rs           # Module exports
