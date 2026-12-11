@@ -3,14 +3,33 @@ all-features = true
 
 [advisories]
 yanked = "deny"
+# zip 0.6.6 is pinned by corepc-node as a build-dependency, enabled only by the
+# bitcoind-download feature. It opens the Windows Bitcoin Core archive after
+# checking its SHA256 against the sums shipped with corepc-node.
+ignore = [
+    { id = "RUSTSEC-2026-0367", reason = "ZipArchive::extract is never called; bitcoind.exe is written with File::create, which sets no SUID or SGID bits" },
+    { id = "RUSTSEC-2026-0368", reason = "ZipArchive::extract is never called; only the bitcoind.exe entry is copied, never a symlink" },
+    { id = "RUSTSEC-2026-0369", reason = "ZipStreamReader is never used" },
+    { id = "RUSTSEC-2026-0429", reason = "ZipArchive::extract is never called" },
+    { id = "RUSTSEC-2026-0545", reason = "zip is built without the aes-crypto feature, so AES entries are never decrypted" },
+    { id = "RUSTSEC-2026-0548", reason = "ZipStreamReader is never used; entries are read through the central directory with by_index" },
+]
 
 [licenses]
-allow = ["MIT", "Apache-2.0", "CC0-1.0", "Unicode-3.0"]
+allow = ["MIT", "Apache-2.0", "CC0-1.0", "ISC", "Unicode-3.0"]
 confidence-threshold = 0.9
 
 [[licenses.exceptions]]
 crate = "hex_lit"
 allow = ["MITNFA"]
+
+[[licenses.exceptions]]
+crate = "subtle"
+allow = ["BSD-3-Clause"]
+
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
 
 [bans]
 multiple-versions = "warn"

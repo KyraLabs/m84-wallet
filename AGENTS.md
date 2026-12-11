@@ -110,8 +110,10 @@ Current dependencies:
 
 | Purpose | Crate |
 |---------|-------|
+| Chain source | `bdk_bitcoind_rpc` |
 | Wallet logic, BIP-32 and descriptors | `bdk_wallet` |
 | BIP-39 mnemonics | `bip39` |
+| Regtest node in tests, Bitcoin Core 30.2 downloaded with the `bitcoind-download` feature (dev-dependency) | `corepc-node` |
 | OS entropy | `getrandom` |
 | Hex encoding in tests (dev-dependency) | `hex` |
 | Library error types | `thiserror` |
@@ -121,7 +123,6 @@ Planned for v0, to be added when the work needs them:
 
 | Purpose | Crate |
 |---------|-------|
-| Chain source | `bdk_bitcoind_rpc` |
 | TUI framework | `ratatui` |
 | Terminal backend | `crossterm` |
 | Binary error handling | `anyhow` |
