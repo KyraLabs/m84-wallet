@@ -85,13 +85,14 @@ New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The 
 
 | Crate | Purpose |
 |-------|---------|
+| [`bdk_wallet`](https://crates.io/crates/bdk_wallet) | Wallet logic, BIP-32 derivation and descriptors |
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
 | [`getrandom`](https://crates.io/crates/getrandom) | Entropy from the operating system |
 | [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding in tests (dev-dependency) |
 | [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
 | [`zeroize`](https://crates.io/crates/zeroize) | Zeroizing secrets in memory |
 
-Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `anyhow`, `secrecy`. The key-encryption scheme and the persistence backend are not yet chosen.
+Planned for v0: `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `anyhow`, `secrecy`. The key-encryption scheme and the persistence backend are not yet chosen.
 
 ## Contributing
 

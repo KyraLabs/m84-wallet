@@ -109,6 +109,7 @@ Current dependencies:
 
 | Purpose | Crate |
 |---------|-------|
+| Wallet logic, BIP-32 and descriptors | `bdk_wallet` |
 | BIP-39 mnemonics | `bip39` |
 | OS entropy | `getrandom` |
 | Hex encoding in tests (dev-dependency) | `hex` |
@@ -119,7 +120,6 @@ Planned for v0, to be added when the work needs them:
 
 | Purpose | Crate |
 |---------|-------|
-| Wallet logic | `bdk_wallet` |
 | Chain source | `bdk_bitcoind_rpc` |
 | TUI framework | `ratatui` |
 | Terminal backend | `crossterm` |
