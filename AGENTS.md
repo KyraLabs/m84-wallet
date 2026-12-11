@@ -110,7 +110,7 @@ Current dependencies:
 | Purpose | Crate |
 |---------|-------|
 | BIP-39 mnemonics | `bip39` |
-| Secure randomness | `rand` |
+| OS entropy | `getrandom` |
 | Hex encoding | `hex` |
 | Library error types | `thiserror` |
 

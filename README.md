@@ -86,7 +86,7 @@ New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The 
 | Crate | Purpose |
 |-------|---------|
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
-| [`rand`](https://crates.io/crates/rand) | Cryptographically secure random number generation |
+| [`getrandom`](https://crates.io/crates/getrandom) | Entropy from the operating system |
 | [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding |
 | [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
 

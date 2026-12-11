@@ -11,6 +11,6 @@ path = "src/main.rs"
 
 [dependencies]
 bip39 = "2.2.2"
+getrandom = { version = "0.4.4", features = ["std"] }
 hex = "0.4.3"
-rand = "0.9.3"
 thiserror = "2.0.21"

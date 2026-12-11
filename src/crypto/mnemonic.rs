@@ -4,7 +4,6 @@
 //! on top of the `bip39` crate.
 
 use bip39::Mnemonic;
-use rand::RngCore;
 
 /// Number of words in a generated mnemonic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,6 +30,9 @@ pub enum MnemonicError {
     /// The entropy is not 16 or 32 bytes long.
     #[error("entropy must be 16 or 32 bytes, got {0}")]
     InvalidEntropyLength(usize),
+    /// The operating system could not provide entropy.
+    #[error("operating system entropy source failed: {0}")]
+    EntropySource(#[source] getrandom::Error),
     /// The `bip39` crate rejected the input.
     #[error("BIP-39 error: {0}")]
     Bip39(bip39::Error),
@@ -52,10 +54,21 @@ pub fn entropy_to_mnemonic(entropy: &[u8]) -> Result<Mnemonic, MnemonicError> {
     Mnemonic::from_entropy(entropy).map_err(MnemonicError::Bip39)
 }
 
-/// Generates a new mnemonic with `word_count` words.
+/// Generates a new mnemonic with `word_count` words from operating system
+/// entropy.
+///
+/// Errors from [`getrandom::fill`] are returned, never replaced by another
+/// source.
 pub fn generate_mnemonic(word_count: WordCount) -> Result<Mnemonic, MnemonicError> {
+    generate_mnemonic_from(word_count, getrandom::fill)
+}
+
+fn generate_mnemonic_from(
+    word_count: WordCount,
+    fill: impl FnOnce(&mut [u8]) -> Result<(), getrandom::Error>,
+) -> Result<Mnemonic, MnemonicError> {
     let mut entropy = vec![0u8; word_count.entropy_bytes()];
-    rand::rng().fill_bytes(&mut entropy);
+    fill(&mut entropy).map_err(MnemonicError::EntropySource)?;
     entropy_to_mnemonic(&entropy)
 }
 
@@ -166,6 +179,40 @@ mod tests {
                 entropy_to_mnemonic(&entropy),
                 Err(MnemonicError::InvalidEntropyLength(l)) if l == len
             ));
+        }
+    }
+
+    #[test]
+    fn generation_encodes_entropy_from_source() {
+        for (word_count, (entropy_hex, expected_mnemonic, _)) in [
+            (WordCount::Twelve, VECTORS[1]),
+            (WordCount::TwentyFour, VECTORS[5]),
+        ] {
+            let source = hex::decode(entropy_hex).unwrap();
+            let mnemonic = generate_mnemonic_from(word_count, |buf| {
+                assert_eq!(buf.len(), source.len());
+                buf.copy_from_slice(&source);
+                Ok(())
+            })
+            .unwrap();
+            assert_eq!(mnemonic.to_string(), expected_mnemonic);
+        }
+    }
+
+    #[test]
+    fn generation_propagates_entropy_source_failure() {
+        let err = generate_mnemonic_from(WordCount::Twelve, |_| Err(getrandom::Error::UNSUPPORTED))
+            .unwrap_err();
+        assert!(matches!(err, MnemonicError::EntropySource(_)));
+        assert!(std::error::Error::source(&err).is_some());
+    }
+
+    #[test]
+    fn generates_valid_mnemonics_from_os_entropy() {
+        for (word_count, expected_words) in [(WordCount::Twelve, 12), (WordCount::TwentyFour, 24)] {
+            let mnemonic = generate_mnemonic(word_count).unwrap();
+            assert_eq!(mnemonic.word_count(), expected_words);
+            assert_eq!(Mnemonic::parse(mnemonic.to_string()).unwrap(), mnemonic);
         }
     }
 }
