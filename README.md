@@ -91,6 +91,13 @@ m84-wallet/
 │   ├── crypto/
 │   │   ├── mod.rs           # Module exports
 │   │   ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
+│   │   ├── encrypted_file/
+│   │   │   ├── mod.rs       # Module exports
+│   │   │   ├── cipher.rs    # Argon2id key and XChaCha20-Poly1305
+│   │   │   ├── error.rs     # File errors
+│   │   │   ├── header.rs    # File header and Argon2id parameters
+│   │   │   └── password.rs  # File password
+│   │   ├── key_file.rs      # Contents of keys.m84
 │   │   └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 │   └── network/
 │       ├── mod.rs           # Module exports
@@ -109,16 +116,19 @@ New modules (`wallet`, `tui`) are added when v0 work needs them. The target layo
 
 | Crate | Purpose |
 |-------|---------|
+| [`argon2`](https://crates.io/crates/argon2) | Argon2id key derivation from the file password |
 | [`bdk_bitcoind_rpc`](https://crates.io/crates/bdk_bitcoind_rpc) | Chain sync against Bitcoin Core RPC |
 | [`bdk_wallet`](https://crates.io/crates/bdk_wallet) | Wallet logic, BIP-32 derivation and descriptors |
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
+| [`chacha20poly1305`](https://crates.io/crates/chacha20poly1305) | XChaCha20-Poly1305 file encryption |
 | [`corepc-node`](https://crates.io/crates/corepc-node) | Regtest Bitcoin Core node in tests (dev-dependency) |
 | [`getrandom`](https://crates.io/crates/getrandom) | Entropy from the operating system |
 | [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding in tests (dev-dependency) |
+| [`secrecy`](https://crates.io/crates/secrecy) | Wrappers that keep secrets out of formatted output |
 | [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
 | [`zeroize`](https://crates.io/crates/zeroize) | Zeroizing secrets in memory |
 
-Planned for v0: `ratatui`, `crossterm`, `anyhow`, `secrecy`. The key-encryption scheme and the persistence backend are not yet chosen.
+Planned for v0: `ratatui`, `crossterm`, `anyhow`. Files are encrypted with Argon2id and XChaCha20-Poly1305. The persistence backend is not yet chosen.
 
 ## Contributing
 

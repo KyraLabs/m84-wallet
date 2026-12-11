@@ -39,6 +39,12 @@ impl Mnemonic {
     pub fn words(&self) -> impl Iterator<Item = &'static str> + '_ {
         self.0.words()
     }
+
+    pub(super) fn to_entropy(&self) -> Zeroizing<Vec<u8>> {
+        let (array, len) = self.0.to_entropy_array();
+        let array = Zeroizing::new(array);
+        Zeroizing::new(array[..len].to_vec())
+    }
 }
 
 /// Number of words in a generated mnemonic.

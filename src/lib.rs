@@ -2,7 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-/// Entropy, BIP-39 mnemonics, seed derivation and BIP-84 descriptors.
+/// Entropy, BIP-39 mnemonics, seed derivation, BIP-84 descriptors and
+/// encrypted wallet files.
 pub mod crypto;
 /// Chain sync against Bitcoin Core.
 pub mod network;
