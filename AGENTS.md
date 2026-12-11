@@ -13,7 +13,7 @@ m84-wallet/
 │   ├── lib.rs               # Library crate root
 │   └── crypto/
 │       ├── mod.rs           # Module exports
-│       └── mnemonic.rs      # BIP-39 mnemonic generation
+│       └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 ├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── Cargo.toml

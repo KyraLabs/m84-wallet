@@ -1,12 +1,12 @@
-//! BIP-39 mnemonic generation.
-//!
-//! Implements [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
-//! on top of the `bip39` crate.
+//! BIP-39 mnemonic generation and seed derivation.
 
 use std::fmt;
 use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 const MAX_ENTROPY_BYTES: usize = WordCount::TwentyFour.entropy_bytes();
+
+/// Length in bytes of a BIP-39 seed.
+pub const SEED_BYTES: usize = 64;
 
 /// A validated
 /// [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
@@ -109,6 +109,21 @@ fn generate_mnemonic_from(
     let entropy = &mut buffer[..word_count.entropy_bytes()];
     fill(entropy).map_err(MnemonicError::EntropySource)?;
     entropy_to_mnemonic(entropy)
+}
+
+/// Derives the 64-byte
+/// [BIP-39 seed](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki#from-mnemonic-to-seed)
+/// from a mnemonic and an optional passphrase (empty if unused). The
+/// passphrase is not the wallet file password.
+///
+/// The returned seed is zeroized on drop. Borrow it via `as_slice` or `as_ref`
+/// rather than dereferencing by value (`*seed`), which would copy the `[u8; 64]`
+/// out of `Zeroizing`. Because `Zeroizing<[u8; SEED_BYTES]>` lives on the
+/// stack, moving it can leave stack copies; copies inside `bip39` are also not
+/// zeroized (the PBKDF2 state, the seed array returned by value, and the
+/// passphrase normalized to NFKD).
+pub fn mnemonic_to_seed(mnemonic: &Mnemonic, passphrase: &str) -> Zeroizing<[u8; SEED_BYTES]> {
+    Zeroizing::new(mnemonic.0.to_seed(passphrase))
 }
 
 #[cfg(test)]
@@ -277,5 +292,37 @@ mod tests {
         for word in mnemonic.words() {
             assert!(!debug.contains(word));
         }
+    }
+
+    #[test]
+    fn mnemonic_to_seed_matches_bip39_vectors() {
+        for (_, mnemonic, expected_seed) in VECTORS {
+            let mnemonic = parse_vector(mnemonic);
+            let seed = mnemonic_to_seed(&mnemonic, "TREZOR");
+            assert_eq!(hex::encode(seed.as_slice()), expected_seed);
+        }
+    }
+
+    #[test]
+    fn mnemonic_to_seed_normalizes_passphrase_to_nfkd() {
+        let mnemonic = parse_vector(VECTORS[0].1);
+        let composed = mnemonic_to_seed(&mnemonic, "caf\u{e9}");
+        let decomposed = mnemonic_to_seed(&mnemonic, "cafe\u{301}");
+        assert_eq!(composed.as_slice(), decomposed.as_slice());
+        assert_ne!(
+            composed.as_slice(),
+            mnemonic_to_seed(&mnemonic, "").as_slice()
+        );
+    }
+
+    #[test]
+    fn mnemonic_to_seed_without_passphrase_matches_reference() {
+        // Expected seed computed independently with Python's hashlib.pbkdf2_hmac.
+        let expected = "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4";
+        let mnemonic = parse_vector(VECTORS[0].1);
+        assert_eq!(
+            hex::encode(mnemonic_to_seed(&mnemonic, "").as_slice()),
+            expected
+        );
     }
 }

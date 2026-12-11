@@ -2,5 +2,5 @@
 
 #![forbid(unsafe_code)]
 
-/// Entropy and BIP-39 mnemonics.
+/// Entropy, BIP-39 mnemonics and seed derivation.
 pub mod crypto;
