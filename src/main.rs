@@ -1,6 +1,4 @@
-mod crypto;
-
-use crypto::{WordCount, generate_mnemonic};
+use m84_wallet::crypto::{WordCount, generate_mnemonic};
 use std::env;
 
 fn main() {

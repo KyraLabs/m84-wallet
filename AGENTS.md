@@ -10,6 +10,7 @@ Current layout:
 m84-wallet/
 ├── src/
 │   ├── main.rs              # Entry point, CLI arguments
+│   ├── lib.rs               # Library crate root
 │   └── crypto/
 │       ├── mod.rs           # Module exports
 │       └── mnemonic.rs      # BIP-39 mnemonic generation
