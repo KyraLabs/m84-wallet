@@ -88,6 +88,8 @@ fn derive_bip84_descriptors(
 mod tests {
     use super::*;
     use crate::crypto::{entropy_to_mnemonic, mnemonic_to_seed};
+    use bdk_wallet::bitcoin::Address;
+    use bdk_wallet::bitcoin::address::NetworkUnchecked;
     use bdk_wallet::bitcoin::bip32::{DerivationPath, Fingerprint};
     use bdk_wallet::miniscript::descriptor::Wildcard;
     use bdk_wallet::template::Bip84;
@@ -331,6 +333,27 @@ mod tests {
         assert_eq!(receive.len(), count as usize);
         assert_eq!(change.len(), count as usize);
         assert!(receive.is_disjoint(&change));
+    }
+
+    #[test]
+    fn regtest_addresses_are_valid_only_on_regtest() {
+        let seed = bip84_seed();
+        let descriptors = bip84_descriptors(&seed, Network::Regtest).unwrap();
+        for descriptor in [&descriptors.receive, &descriptors.change] {
+            let encoded = address(descriptor, 0, Network::Regtest);
+            assert!(encoded.starts_with("bcrt1q"));
+
+            let parsed: Address<NetworkUnchecked> = encoded.parse().unwrap();
+            assert!(parsed.clone().require_network(Network::Regtest).is_ok());
+            for network in [
+                Network::Bitcoin,
+                Network::Testnet,
+                Network::Testnet4,
+                Network::Signet,
+            ] {
+                assert!(parsed.clone().require_network(network).is_err());
+            }
+        }
     }
 
     #[test]
