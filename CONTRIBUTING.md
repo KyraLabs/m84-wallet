@@ -91,6 +91,8 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
+Tests that need a Bitcoin Core node are marked `#[ignore]` and run with `cargo test --features bitcoind-download -- --ignored`. The README describes how the node binary is obtained.
+
 ## Test-Driven Development
 
 - Development is test-driven: every behavior starts with a failing test that describes it, then the minimal implementation that makes it pass, then refactoring with the tests green.
