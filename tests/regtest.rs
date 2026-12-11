@@ -47,15 +47,45 @@ fn bip84_root_tprv() -> String {
     Xpriv::decode(&data).unwrap().to_string()
 }
 
+fn regtest_wallet() -> Wallet {
+    let descriptors = bip84_regtest_descriptors();
+    Wallet::create(descriptors.receive, descriptors.change)
+        .network(Network::Regtest)
+        .create_wallet_no_persist()
+        .unwrap()
+}
+
+/// Applies every block after the wallet's checkpoint and returns how many
+/// were applied.
+fn sync(wallet: &mut Wallet, client: &NodeClient) -> usize {
+    let mut blocks = client.blocks(wallet.latest_checkpoint());
+    let mut applied = 0;
+    while let Some(synced) = blocks.next_block().unwrap() {
+        wallet
+            .apply_block_connected_to(&synced.block, synced.height, synced.connected_to)
+            .unwrap();
+        applied += 1;
+    }
+    applied
+}
+
+fn assert_tip_matches_node(wallet: &Wallet, node: &Node, height: u32) {
+    let best_hash = node
+        .client
+        .get_best_block_hash()
+        .unwrap()
+        .block_hash()
+        .unwrap();
+    let tip = wallet.latest_checkpoint();
+    assert_eq!(tip.height(), height);
+    assert_eq!(tip.hash(), best_hash);
+}
+
 #[test]
 #[ignore = "needs bitcoind"]
 fn syncs_wallet_to_node_tip() {
     let node = start_node();
-    let descriptors = bip84_regtest_descriptors();
-    let mut wallet = Wallet::create(descriptors.receive, descriptors.change)
-        .network(Network::Regtest)
-        .create_wallet_no_persist()
-        .unwrap();
+    let mut wallet = regtest_wallet();
 
     let receive = wallet.peek_address(KeychainKind::External, 0).address;
     node.client.generate_to_address(1, &receive).unwrap();
@@ -63,25 +93,53 @@ fn syncs_wallet_to_node_tip() {
     node.client.generate_to_address(100, &other).unwrap();
 
     let client = NodeClient::connect(&rpc_config(&node), Network::Regtest).unwrap();
-    let mut blocks = client.blocks(wallet.latest_checkpoint());
-    while let Some(synced) = blocks.next_block().unwrap() {
-        wallet
-            .apply_block_connected_to(&synced.block, synced.height, synced.connected_to)
-            .unwrap();
-    }
+    sync(&mut wallet, &client);
 
-    let tip = wallet.latest_checkpoint();
-    let best_hash = node
-        .client
-        .get_best_block_hash()
-        .unwrap()
-        .block_hash()
-        .unwrap();
-    assert_eq!(tip.height(), 101);
-    assert_eq!(tip.hash(), best_hash);
+    assert_tip_matches_node(&wallet, &node, 101);
     let balance = wallet.balance();
     assert_eq!(balance.confirmed, Amount::from_sat(5_000_000_000));
     assert_eq!(balance.immature, Amount::ZERO);
+}
+
+#[test]
+#[ignore = "needs bitcoind"]
+fn resumes_sync_from_wallet_checkpoint() {
+    let node = start_node();
+    let mut wallet = regtest_wallet();
+    let other = node.client.new_address().unwrap();
+    node.client.generate_to_address(10, &other).unwrap();
+    let client = NodeClient::connect(&rpc_config(&node), Network::Regtest).unwrap();
+    assert_eq!(sync(&mut wallet, &client), 10);
+
+    let receive = wallet.peek_address(KeychainKind::External, 0).address;
+    node.client.generate_to_address(1, &receive).unwrap();
+
+    assert_eq!(sync(&mut wallet, &client), 1);
+    assert_eq!(sync(&mut wallet, &client), 0);
+    assert_tip_matches_node(&wallet, &node, 11);
+    assert_eq!(wallet.balance().immature, Amount::from_sat(5_000_000_000));
+}
+
+#[test]
+#[ignore = "needs bitcoind"]
+fn follows_reorg_that_drops_wallet_block() {
+    let node = start_node();
+    let mut wallet = regtest_wallet();
+    let other = node.client.new_address().unwrap();
+    node.client.generate_to_address(10, &other).unwrap();
+    let receive = wallet.peek_address(KeychainKind::External, 0).address;
+    let mined = node.client.generate_to_address(1, &receive).unwrap();
+    let client = NodeClient::connect(&rpc_config(&node), Network::Regtest).unwrap();
+    sync(&mut wallet, &client);
+    assert_eq!(wallet.balance().immature, Amount::from_sat(5_000_000_000));
+
+    let wallet_block = mined.0[0].parse().unwrap();
+    node.client.invalidate_block(wallet_block).unwrap();
+    node.client.generate_to_address(2, &other).unwrap();
+
+    assert_eq!(sync(&mut wallet, &client), 2);
+    assert_tip_matches_node(&wallet, &node, 12);
+    assert_eq!(wallet.balance().total(), Amount::ZERO);
 }
 
 #[test]
