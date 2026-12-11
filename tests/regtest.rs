@@ -5,6 +5,8 @@
 //! downloaded by the `bitcoind-download` feature, otherwise `bitcoind` from
 //! `PATH`.
 
+use bdk_wallet::bitcoin::base58;
+use bdk_wallet::bitcoin::bip32::Xpriv;
 use bdk_wallet::bitcoin::{Amount, Network};
 use bdk_wallet::{KeychainKind, Wallet};
 use corepc_node::Node;
@@ -12,6 +14,10 @@ use m84_wallet::crypto::{
     Bip84Descriptors, bip84_descriptors, entropy_to_mnemonic, mnemonic_to_seed,
 };
 use m84_wallet::network::{NetworkError, NodeClient, RpcConfig};
+
+/// Root private key of the BIP-84 test vectors, in SLIP-132 `zprv` encoding.
+/// Source: <https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki#test-vectors>
+const BIP84_ROOT_ZPRV: &str = "zprvAWgYBBk7JR8Gjrh4UJQ2uJdG1r3WNRRfURiABBE3RvMXYSrRJL62XuezvGdPvG6GFBZduosCc1YP5wixPox7zhZLfiUm8aunE96BBa4Kei5";
 
 fn start_node() -> Node {
     let exe = corepc_node::exe_path()
@@ -31,6 +37,14 @@ fn bip84_regtest_descriptors() -> Bip84Descriptors {
     let mnemonic = entropy_to_mnemonic(&[0u8; 16]).unwrap();
     let seed = mnemonic_to_seed(&mnemonic, "");
     bip84_descriptors(&seed, Network::Regtest).unwrap()
+}
+
+/// Re-encodes the BIP-84 root key as a testnet `tprv`.
+fn bip84_root_tprv() -> String {
+    let mut data = base58::decode_check(BIP84_ROOT_ZPRV).unwrap();
+    // BIP-32 testnet private key version bytes (`tprv`).
+    data[..4].copy_from_slice(&[0x04, 0x35, 0x83, 0x94]);
+    Xpriv::decode(&data).unwrap().to_string()
 }
 
 #[test]
@@ -80,4 +94,35 @@ fn rejects_node_on_another_network() {
             expected: Network::Testnet
         })
     ));
+}
+
+#[test]
+#[ignore = "needs bitcoind"]
+fn addresses_match_bitcoin_core_deriveaddresses() {
+    let node = start_node();
+    let descriptors = bip84_regtest_descriptors();
+    let root = bip84_root_tprv();
+
+    for (branch, descriptor) in [(0, &descriptors.receive), (1, &descriptors.change)] {
+        for index in 0..3 {
+            let core_descriptor = format!("wpkh({root}/84h/1h/0h/{branch}/{index})");
+            let checksum = node
+                .client
+                .get_descriptor_info(&core_descriptor)
+                .unwrap()
+                .checksum;
+            let derived = node
+                .client
+                .derive_addresses(&format!("{core_descriptor}#{checksum}"))
+                .unwrap()
+                .0;
+            let ours = descriptor
+                .at_derivation_index(index)
+                .unwrap()
+                .address(Network::Regtest)
+                .unwrap()
+                .to_string();
+            assert_eq!(derived, [ours], "branch {branch}, index {index}");
+        }
+    }
 }
