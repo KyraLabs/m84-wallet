@@ -116,12 +116,15 @@ Current dependencies:
 
 | Purpose | Crate |
 |---------|-------|
+| Key derivation from the file password, Argon2id | `argon2` |
 | Chain source | `bdk_bitcoind_rpc` |
 | Wallet logic, BIP-32 and descriptors | `bdk_wallet` |
 | BIP-39 mnemonics | `bip39` |
+| File encryption, XChaCha20-Poly1305 | `chacha20poly1305` |
 | Regtest node in tests, Bitcoin Core 30.2 downloaded with the `bitcoind-download` feature (dev-dependency) | `corepc-node` |
 | OS entropy | `getrandom` |
 | Hex encoding in tests (dev-dependency) | `hex` |
+| Secret handling | `secrecy` |
 | Library error types | `thiserror` |
 | Zeroizing secrets in memory | `zeroize` |
 
@@ -132,9 +135,8 @@ Planned for v0, to be added when the work needs them:
 | TUI framework | `ratatui` |
 | Terminal backend | `crossterm` |
 | Binary error handling | `anyhow` |
-| Secret handling | `secrecy` |
 
-Use the `bitcoin` types re-exported by `bdk_wallet` instead of depending on `bitcoin` or `secp256k1` directly, to avoid version mismatches. The key-encryption scheme and the persistence backend are not yet chosen.
+Use the `bitcoin` types re-exported by `bdk_wallet` instead of depending on `bitcoin` or `secp256k1` directly, to avoid version mismatches. Files are encrypted with Argon2id and XChaCha20-Poly1305. The persistence backend is not yet chosen.
 
 ## Commit Guidelines
 
