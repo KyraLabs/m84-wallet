@@ -112,6 +112,7 @@ Current dependencies:
 | BIP-39 mnemonics | `bip39` |
 | Secure randomness | `rand` |
 | Hex encoding | `hex` |
+| Library error types | `thiserror` |
 
 Planned for v0, to be added when the work needs them:
 
@@ -121,7 +122,7 @@ Planned for v0, to be added when the work needs them:
 | Chain source | `bdk_bitcoind_rpc` |
 | TUI framework | `ratatui` |
 | Terminal backend | `crossterm` |
-| Error handling | `thiserror`, `anyhow` |
+| Binary error handling | `anyhow` |
 | Secret handling | `secrecy`, `zeroize` |
 
 Use the `bitcoin` types re-exported by `bdk_wallet` instead of depending on `bitcoin` or `secp256k1` directly, to avoid version mismatches. The key-encryption scheme and the persistence backend are not yet chosen.

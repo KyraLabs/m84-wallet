@@ -88,8 +88,9 @@ New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The 
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
 | [`rand`](https://crates.io/crates/rand) | Cryptographically secure random number generation |
 | [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding |
+| [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
 
-Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `thiserror`, `anyhow`, `secrecy`, `zeroize`. The key-encryption scheme and the persistence backend are not yet chosen.
+Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `anyhow`, `secrecy`, `zeroize`. The key-encryption scheme and the persistence backend are not yet chosen.
 
 ## Contributing
 
