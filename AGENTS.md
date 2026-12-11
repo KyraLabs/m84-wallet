@@ -111,7 +111,7 @@ Current dependencies:
 |---------|-------|
 | BIP-39 mnemonics | `bip39` |
 | OS entropy | `getrandom` |
-| Hex encoding | `hex` |
+| Hex encoding in tests (dev-dependency) | `hex` |
 | Library error types | `thiserror` |
 | Zeroizing secrets in memory | `zeroize` |
 

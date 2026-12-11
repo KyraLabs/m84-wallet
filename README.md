@@ -87,7 +87,7 @@ New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The 
 |-------|---------|
 | [`bip39`](https://crates.io/crates/bip39) | BIP-39 mnemonic encoding and decoding |
 | [`getrandom`](https://crates.io/crates/getrandom) | Entropy from the operating system |
-| [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding |
+| [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding in tests (dev-dependency) |
 | [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
 | [`zeroize`](https://crates.io/crates/zeroize) | Zeroizing secrets in memory |
 
