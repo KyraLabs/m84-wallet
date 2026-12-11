@@ -50,7 +50,7 @@ Completing v0 on regtest demonstrates the flow. Enabling real funds is a separat
 ### Requirements
 
 - Rust 1.89 or later (Rust 2024 edition), installed via [rustup](https://rustup.rs/)
-- Bitcoin Core (`bitcoind`) for regtest, required once chain sync lands
+- Bitcoin Core for the regtest tests only, downloaded by the build or provided as a binary (see below)
 
 ### Build and run
 
@@ -63,6 +63,24 @@ cargo run
 
 The current binary is a placeholder that prints a newly generated mnemonic to standard output (`cargo run -- 24` for 24 words). It will be replaced by the v0 create-and-backup flow, which never prints the mnemonic.
 
+### Regtest tests
+
+Tests that need a Bitcoin Core node live in `tests/` and are marked `#[ignore]`. `cargo test` neither runs them nor downloads anything, so it works offline. Each regtest test starts its own node in a temporary directory:
+
+```bash
+cargo test --features bitcoind-download -- --ignored
+```
+
+The `bitcoind-download` feature makes the `corepc-node` dev-dependency download Bitcoin Core 30.2 at build time and check it against the SHA256 sums shipped with the crate. The binary is reused from `target/` afterwards. Without the feature, the tests use the binary in `BITCOIND_EXE`, or `bitcoind` from `PATH`:
+
+```bash
+BITCOIND_EXE=/path/to/bitcoind cargo test -- --ignored
+```
+
+`BITCOIND_DOWNLOAD_DIR` sets the download directory, to share one copy across build directories.
+
+Chain sync uses `bdk_bitcoind_rpc`, whose RPC client (`bitcoincore-rpc` 0.19) is archived and tested upstream against Bitcoin Core 25. The regtest tests pass against Bitcoin Core 30.2 and 32.1, the latter through `BITCOIND_EXE`.
+
 ## Project Structure
 
 ```
@@ -70,17 +88,22 @@ m84-wallet/
 ├── src/
 │   ├── main.rs              # Entry point, CLI arguments
 │   ├── lib.rs               # Library crate root
-│   └── crypto/
+│   ├── crypto/
+│   │   ├── mod.rs           # Module exports
+│   │   ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
+│   │   └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
+│   └── network/
 │       ├── mod.rs           # Module exports
-│       ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
-│       └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
+│       └── rpc.rs           # Bitcoin Core RPC client and block emission
+├── tests/
+│   └── regtest.rs           # Tests against a local regtest node
 ├── AGENTS.md                # Guidelines for coding agents
 ├── CONTRIBUTING.md          # Contribution guidelines
 ├── Cargo.toml
 └── README.md
 ```
 
-New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The target layout is described in [AGENTS.md](AGENTS.md).
+New modules (`wallet`, `tui`) are added when v0 work needs them. The target layout is described in [AGENTS.md](AGENTS.md).
 
 ## Dependencies
 

@@ -11,10 +11,15 @@ m84-wallet/
 ├── src/
 │   ├── main.rs              # Entry point, CLI arguments
 │   ├── lib.rs               # Library crate root
-│   └── crypto/
+│   ├── crypto/
+│   │   ├── mod.rs           # Module exports
+│   │   ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
+│   │   └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
+│   └── network/
 │       ├── mod.rs           # Module exports
-│       ├── descriptor.rs    # BIP-32 keys and BIP-84 descriptors
-│       └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
+│       └── rpc.rs           # Bitcoin Core RPC client and block emission
+├── tests/
+│   └── regtest.rs           # Tests against a local regtest node
 ├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── Cargo.toml
@@ -50,7 +55,8 @@ Dependencies point downwards: `tui` uses `wallet` and `network`, `wallet` uses `
 
 - `cargo build` — Compile debug build.
 - `cargo run` — Run `m84`. Currently a placeholder that prints a 12-word mnemonic (`cargo run -- 24` for 24 words).
-- `cargo test` — Run all tests.
+- `cargo test` — Run all tests that do not need a Bitcoin Core node.
+- `cargo test --features bitcoind-download -- --ignored` — Run the regtest tests, each against its own node started by `corepc-node`. The feature downloads Bitcoin Core 30.2; without it, the node binary comes from `BITCOIND_EXE` or `PATH`.
 - `cargo fmt` — Format code.
 - `cargo fmt --check` — Verify formatting without changing files.
 - `cargo clippy --all-targets -- -D warnings` — Lint, warnings are errors.
