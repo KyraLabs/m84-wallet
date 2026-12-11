@@ -97,6 +97,7 @@ m84-wallet/
 │   │   │   ├── error.rs     # File errors
 │   │   │   ├── header.rs    # File header and Argon2id parameters
 │   │   │   └── password.rs  # File password
+│   │   ├── key_file.rs      # Contents of keys.m84
 │   │   └── mnemonic.rs      # BIP-39 mnemonics and seed derivation
 │   └── network/
 │       ├── mod.rs           # Module exports

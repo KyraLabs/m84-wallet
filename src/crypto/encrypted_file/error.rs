@@ -14,6 +14,9 @@ pub enum FileError {
     /// The plaintext is too long to encrypt.
     #[error("encryption failed")]
     Encryption,
+    /// Mainnet stays disabled until the mainnet gate in the README is met.
+    #[error("mainnet is disabled")]
+    MainnetDisabled,
     /// The operating system could not provide random bytes.
     #[error("operating system entropy source failed: {0}")]
     EntropySource(#[source] getrandom::Error),
