@@ -3,7 +3,43 @@
 //! Implements [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
 //! on top of the `bip39` crate.
 
-use bip39::Mnemonic;
+use std::fmt;
+use zeroize::{ZeroizeOnDrop, Zeroizing};
+
+const MAX_ENTROPY_BYTES: usize = WordCount::TwentyFour.entropy_bytes();
+
+/// A validated
+/// [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
+/// recovery phrase.
+///
+/// The word indices are zeroized on drop. Unlike `bip39::Mnemonic`, this type
+/// does not implement `Display`, `Clone`, or `Serialize`, so it cannot be
+/// formatted or copied by accident.
+#[cfg_attr(test, derive(PartialEq, Eq))]
+pub struct Mnemonic(bip39::Mnemonic);
+
+impl fmt::Debug for Mnemonic {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Mnemonic").finish_non_exhaustive()
+    }
+}
+
+impl ZeroizeOnDrop for Mnemonic {}
+
+impl Mnemonic {
+    /// Returns the number of words in the mnemonic.
+    pub fn word_count(&self) -> usize {
+        self.0.word_count()
+    }
+
+    /// Returns an iterator over the words of the mnemonic.
+    ///
+    /// Expose words only through an explicit user backup action, never on
+    /// stdout or in logs.
+    pub fn words(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.0.words()
+    }
+}
 
 /// Number of words in a generated mnemonic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,7 +87,9 @@ pub fn entropy_to_mnemonic(entropy: &[u8]) -> Result<Mnemonic, MnemonicError> {
     {
         return Err(MnemonicError::InvalidEntropyLength(entropy.len()));
     }
-    Mnemonic::from_entropy(entropy).map_err(MnemonicError::Bip39)
+    bip39::Mnemonic::from_entropy(entropy)
+        .map(Mnemonic)
+        .map_err(MnemonicError::Bip39)
 }
 
 /// Generates a new mnemonic with `word_count` words from operating system
@@ -67,9 +105,10 @@ fn generate_mnemonic_from(
     word_count: WordCount,
     fill: impl FnOnce(&mut [u8]) -> Result<(), getrandom::Error>,
 ) -> Result<Mnemonic, MnemonicError> {
-    let mut entropy = vec![0u8; word_count.entropy_bytes()];
-    fill(&mut entropy).map_err(MnemonicError::EntropySource)?;
-    entropy_to_mnemonic(&entropy)
+    let mut buffer = Zeroizing::new([0u8; MAX_ENTROPY_BYTES]);
+    let entropy = &mut buffer[..word_count.entropy_bytes()];
+    fill(entropy).map_err(MnemonicError::EntropySource)?;
+    entropy_to_mnemonic(entropy)
 }
 
 #[cfg(test)]
@@ -162,12 +201,20 @@ mod tests {
         ),
     ];
 
+    fn phrase(mnemonic: &Mnemonic) -> String {
+        mnemonic.words().collect::<Vec<_>>().join(" ")
+    }
+
+    fn parse_vector(phrase: &str) -> Mnemonic {
+        Mnemonic(bip39::Mnemonic::parse(phrase).unwrap())
+    }
+
     #[test]
     fn entropy_to_mnemonic_matches_bip39_vectors() {
         for (entropy_hex, expected_mnemonic, _) in VECTORS {
             let entropy = hex::decode(entropy_hex).unwrap();
             let mnemonic = entropy_to_mnemonic(&entropy).unwrap();
-            assert_eq!(mnemonic.to_string(), expected_mnemonic);
+            assert_eq!(phrase(&mnemonic), expected_mnemonic);
         }
     }
 
@@ -195,7 +242,7 @@ mod tests {
                 Ok(())
             })
             .unwrap();
-            assert_eq!(mnemonic.to_string(), expected_mnemonic);
+            assert_eq!(phrase(&mnemonic), expected_mnemonic);
         }
     }
 
@@ -212,7 +259,23 @@ mod tests {
         for (word_count, expected_words) in [(WordCount::Twelve, 12), (WordCount::TwentyFour, 24)] {
             let mnemonic = generate_mnemonic(word_count).unwrap();
             assert_eq!(mnemonic.word_count(), expected_words);
-            assert_eq!(Mnemonic::parse(mnemonic.to_string()).unwrap(), mnemonic);
+            assert_eq!(parse_vector(&phrase(&mnemonic)), mnemonic);
+        }
+    }
+
+    #[test]
+    fn mnemonic_is_zeroized_on_drop() {
+        fn assert_zeroize_on_drop<T: ZeroizeOnDrop>() {}
+        assert_zeroize_on_drop::<Mnemonic>();
+        assert_zeroize_on_drop::<bip39::Mnemonic>();
+    }
+
+    #[test]
+    fn mnemonic_debug_does_not_leak_words() {
+        let mnemonic = parse_vector(VECTORS[0].1);
+        let debug = format!("{mnemonic:?}");
+        for word in mnemonic.words() {
+            assert!(!debug.contains(word));
         }
     }
 }

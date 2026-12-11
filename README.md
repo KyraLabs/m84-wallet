@@ -89,8 +89,9 @@ New modules (`wallet`, `network`, `tui`) are added when v0 work needs them. The 
 | [`getrandom`](https://crates.io/crates/getrandom) | Entropy from the operating system |
 | [`hex`](https://crates.io/crates/hex) | Hexadecimal encoding |
 | [`thiserror`](https://crates.io/crates/thiserror) | Library error types |
+| [`zeroize`](https://crates.io/crates/zeroize) | Zeroizing secrets in memory |
 
-Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `anyhow`, `secrecy`, `zeroize`. The key-encryption scheme and the persistence backend are not yet chosen.
+Planned for v0: `bdk_wallet`, `bdk_bitcoind_rpc`, `ratatui`, `crossterm`, `anyhow`, `secrecy`. The key-encryption scheme and the persistence backend are not yet chosen.
 
 ## Contributing
 

@@ -113,6 +113,7 @@ Current dependencies:
 | OS entropy | `getrandom` |
 | Hex encoding | `hex` |
 | Library error types | `thiserror` |
+| Zeroizing secrets in memory | `zeroize` |
 
 Planned for v0, to be added when the work needs them:
 
@@ -123,7 +124,7 @@ Planned for v0, to be added when the work needs them:
 | TUI framework | `ratatui` |
 | Terminal backend | `crossterm` |
 | Binary error handling | `anyhow` |
-| Secret handling | `secrecy`, `zeroize` |
+| Secret handling | `secrecy` |
 
 Use the `bitcoin` types re-exported by `bdk_wallet` instead of depending on `bitcoin` or `secp256k1` directly, to avoid version mismatches. The key-encryption scheme and the persistence backend are not yet chosen.
 

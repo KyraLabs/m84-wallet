@@ -11,5 +11,9 @@ fn main() {
 
     let mnemonic = generate_mnemonic(word_count).expect("Failed to generate mnemonic");
 
-    println!("Mnemonic: {}", mnemonic);
+    print!("Mnemonic:");
+    for word in mnemonic.words() {
+        print!(" {word}");
+    }
+    println!();
 }

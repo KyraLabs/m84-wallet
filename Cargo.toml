@@ -10,7 +10,8 @@ name = "m84"
 path = "src/main.rs"
 
 [dependencies]
-bip39 = "2.2.2"
+bip39 = { version = "2.2.2", default-features = false, features = ["alloc", "zeroize"] }
 getrandom = { version = "0.4.4", features = ["std"] }
 hex = "0.4.3"
 thiserror = "2.0.21"
+zeroize = "1.9.2"
